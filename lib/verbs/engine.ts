@@ -110,7 +110,7 @@ function siPerfect(s: string, stem: string) {
   return stem + "ලා";
 }
 
-function siForms(v: Verb) {
+export function siForms(v: Verb) {
   const s = v.si;
   const stem = s.endsWith("නවා") ? s.slice(0, -3) : s;
   const nasal = stem.endsWith("න්");
@@ -165,6 +165,95 @@ export const TENSES = [
 ] as const;
 export type TenseId = (typeof TENSES)[number]["id"];
 
+/**
+ * Time words rotated across the pronoun rows (and shifted per verb) so the sentences are not all the same.
+ * `mid` words (always, usually…) go before the main verb: "He always eats", "Does he always eat?".
+ */
+type TimeWord = { en: string; si: string; mid?: boolean };
+const TIME_SETS: Partial<Record<string, TimeWord[]>> = {
+  ps: [
+    { en: "every day", si: "දිනපතා" },
+    { en: "always", si: "හැමදාම", mid: true },
+    { en: "usually", si: "සාමාන්‍යයෙන්", mid: true },
+    { en: "often", si: "නිතර", mid: true },
+    { en: "sometimes", si: "සමහර වෙලාවට", mid: true },
+    { en: "every morning", si: "හැම උදේම" },
+    { en: "on weekends", si: "සති අන්තවල" },
+  ],
+  pc: [
+    { en: "now", si: "දැන්" },
+    { en: "right now", si: "මේ වෙලාවේ" },
+    { en: "at the moment", si: "මේ මොහොතේ" },
+    { en: "today", si: "අද" },
+    { en: "this week", si: "මේ සතියේ" },
+  ],
+  pp: [
+    { en: "today", si: "අද" },
+    { en: "this week", si: "මේ සතියේ" },
+    { en: "this year", si: "මේ අවුරුද්දේ" },
+    { en: "recently", si: "මෑතකදී" },
+  ],
+  ppc: [
+    { en: "since morning", si: "උදේ ඉඳන්" },
+    { en: "for two hours", si: "පැය දෙකක් තිස්සේ" },
+    { en: "all day", si: "මුළු දවසම" },
+    { en: "since Monday", si: "සඳුදා ඉඳන්" },
+  ],
+  pa: [
+    { en: "yesterday", si: "ඊයේ" },
+    { en: "last night", si: "ඊයේ රෑ" },
+    { en: "last week", si: "පසුගිය සතියේ" },
+    { en: "this morning", si: "අද උදේ" },
+    { en: "two days ago", si: "දවස් දෙකකට කලින්" },
+  ],
+  pac: [
+    { en: "at that time", si: "ඒ වෙලාවේ" },
+    { en: "at eight last night", si: "ඊයේ රෑ අටට" },
+    { en: "all evening", si: "මුළු හවස පුරාම" },
+    { en: "at noon yesterday", si: "ඊයේ දවල්" },
+  ],
+  pap: [
+    { en: "by then", si: "ඒ වෙනකොට" },
+    { en: "before noon", si: "දවල්ට කලින්" },
+    { en: "by last Friday", si: "පසුගිය සිකුරාදා වෙනකොට" },
+  ],
+  fu: [
+    { en: "tomorrow", si: "හෙට" },
+    { en: "next week", si: "ලබන සතියේ" },
+    { en: "tonight", si: "අද රෑ" },
+    { en: "next month", si: "ලබන මාසේ" },
+    { en: "soon", si: "ඉක්මනින්" },
+  ],
+  fuc: [
+    { en: "this time tomorrow", si: "හෙට මේ වෙලාවට" },
+    { en: "at nine tonight", si: "අද රෑ නවයට" },
+    { en: "all day tomorrow", si: "හෙට මුළු දවසම" },
+  ],
+  fup: [
+    { en: "by tomorrow", si: "හෙට වෙනකොට" },
+    { en: "by next week", si: "ලබන සතිය වෙනකොට" },
+    { en: "by evening", si: "හවස් වෙනකොට" },
+  ],
+  gt: [
+    { en: "tomorrow", si: "හෙට" },
+    { en: "next week", si: "ලබන සතියේ" },
+    { en: "this evening", si: "අද හවස" },
+    { en: "next year", si: "ලබන අවුරුද්දේ" },
+  ],
+  co: [
+    { en: "last year", si: "පසුගිය අවුරුද්දේ" },
+    { en: "as a child", si: "පොඩි කාලේ" },
+    { en: "yesterday", si: "ඊයේ" },
+  ],
+  ht: [
+    { en: "today", si: "අද" },
+    { en: "tomorrow", si: "හෙට" },
+    { en: "every day", si: "දිනපතා" },
+    { en: "this week", si: "මේ සතියේ" },
+  ],
+};
+const seed = (s: string) => [...s].reduce((a, c) => a + c.charCodeAt(0), 0);
+
 export type Sentence = { pronoun: string; form: FormName; en: string; si: string };
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -180,12 +269,16 @@ export function buildSentences(verb: Verb, tense: TenseId): Sentence[] {
 
   const V = v.en, Ving = ing(v.en), V2 = past(v.en), V3 = pastParticiple(v.en);
   const out: Sentence[] = [];
-  for (const p of PRONOUNS) {
+  const set = TIME_SETS[tense];
+  const base = seed(verb.en);
+  PRONOUNS.forEach((p, pi) => {
     const S = p.en;
     const s = S === "I" ? "I" : S.toLowerCase();
     const is3 = p.do === "does";
-    const tm = T.time ? " " + T.time : "";
-    const st = T.siTime ? T.siTime + " " : "";
+    const tw: TimeWord = set ? set[(base + pi) % set.length] : { en: T.time, si: T.siTime };
+    const adv = tw.mid ? tw.en + " " : ""; // mid-position adverb (before the verb)
+    const tm = tw.en && !tw.mid ? " " + tw.en : "";
+    const st = tw.si ? tw.si + " " : "";
     const N = p.si + " " + st; // nominative subject + time
     const D = p.dat + " " + st; // dative subject + time
     const dn = is3 ? "doesn't" : "don't";
@@ -196,7 +289,13 @@ export function buildSentences(verb: Verb, tense: TenseId): Sentence[] {
     let en: Q, si: Q;
     switch (tense) {
       case "ps":
-        en = [`${S} ${is3 ? third(V) : V}${tm}.`, `${cap(p.do)} ${s} ${V}${tm}?`, `${S} ${dn} ${V}${tm}.`, `${cap(dn)} ${s} ${V}${tm}?`];
+        en = [
+          `${S} ${adv}${is3 ? third(V) : V}${tm}.`,
+          `${cap(p.do)} ${s} ${adv}${V}${tm}?`,
+          // "He doesn't sometimes eat" is unnatural, so "sometimes" moves to the front
+          tw.en === "sometimes" ? `Sometimes ${s} ${dn} ${V}.` : `${S} ${dn} ${adv}${V}${tm}.`,
+          `${cap(dn)} ${s} ${adv}${V}${tm}?`,
+        ];
         si = [`${N}${f.pres}.`, `${N}${f.pres}ද?`, `${N}${f.neg} නැහැ.`, `${N}${f.neg} නැද්ද?`];
         break;
       case "pc":
@@ -266,6 +365,6 @@ export function buildSentences(verb: Verb, tense: TenseId): Sentence[] {
     }
     const own = (x: string) => x.replace(/\byourself\b/g, p.refl).replace(/\byour\b/g, p.poss);
     FORMS.forEach((form, i) => out.push({ pronoun: S, form, en: own(en[i]), si: si[i] }));
-  }
+  });
   return out;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Tr from "./Tr";
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
@@ -41,7 +42,7 @@ export default function InstallButton({ big = false }: { big?: boolean }) {
     };
   }, []);
 
-  if (installed) return big ? <span className="chip on">✓ App installed</span> : null;
+  if (installed) return big ? <span className="chip on">✓ <Tr en="App installed" si="ඇප් එක ස්ථාපිතයි" /></span> : null;
 
   const click = async () => {
     if (evt) {
@@ -65,11 +66,11 @@ export default function InstallButton({ big = false }: { big?: boolean }) {
   return (
     <>
       <button className={`btn3d gold ${big ? "" : "sm"}`} onClick={click}>
-        ⬇ Install App
+        ⬇ <Tr en="Install App" si="ඇප් එක ස්ථාපනය" />
       </button>
       {help && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4" onClick={() => setHelp(false)}>
-          <div className="card3d max-w-md w-full p-6" onClick={(e) => e.stopPropagation()} style={{ background: "#141a3a" }}>
+          <div className="card3d max-w-md w-full p-6" onClick={(e) => e.stopPropagation()} style={{ background: "var(--surface)" }}>
             <h3 className="text-xl font-bold mb-1">Install on {s.name}</h3>
             <p className="si text-sm mb-4" style={{ color: "var(--muted)" }}>ඔබගේ උපාංගයට ඇප් එක ස්ථාපනය කරන්න</p>
             <ol className="list-decimal pl-5 space-y-2">
@@ -84,7 +85,7 @@ export default function InstallButton({ big = false }: { big?: boolean }) {
                   .filter(([k]) => k !== os && k !== "other")
                   .map(([k, v]) => (
                     <li key={k}>
-                      <b className="text-white">{v.name}:</b> {v.steps.join(" ")}
+                      <b style={{ color: "var(--text)" }}>{v.name}:</b> {v.steps.join(" ")}
                     </li>
                   ))}
               </ul>

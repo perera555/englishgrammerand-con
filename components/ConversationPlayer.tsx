@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Tr from "./Tr";
 import { speak, stopSpeaking, ttsSupported } from "@/lib/speech";
 
 export type PlayerLine = {
@@ -283,7 +284,7 @@ export default function ConversationPlayer({
   const progressVal = isVideoClock ? time : Math.max(0, active);
 
   return (
-    <div className="card3d overflow-hidden" style={{ background: "linear-gradient(180deg,#14213a,#0d1628)" }}>
+    <div className="card3d overflow-hidden">
       {/* ---- Video area ---- */}
       {kind === "mp4" && (
         <video
@@ -308,12 +309,12 @@ export default function ConversationPlayer({
             allowFullScreen
           />
           <a href={videoUrl} target="_blank" rel="noreferrer" className="btn3d sm ghost my-2">
-            Open on Facebook ↗
+            <Tr en="Open on Facebook ↗" si="Facebook හි විවෘත කරන්න ↗" />
           </a>
         </div>
       )}
       {kind === "none" && !compact && (
-        <div className="relative h-40 flex items-center justify-center overflow-hidden" style={{ background: "linear-gradient(135deg,#312e81,#0e7490)" }}>
+        <div className="relative h-40 flex items-center justify-center overflow-hidden" style={{ background: "linear-gradient(135deg,var(--primary),var(--accent))", color: "#fff" }}>
           <div className="orb" style={{ width: 120, height: 120, left: "10%", top: "10%", background: "radial-gradient(circle,#a78bfa,transparent 70%)" }} />
           <div className="orb" style={{ width: 90, height: 90, right: "12%", bottom: "5%", background: "radial-gradient(circle,#22d3ee,transparent 70%)", animationDelay: "1s" }} />
           <div className="text-center relative">
@@ -336,7 +337,7 @@ export default function ConversationPlayer({
             <option value={1.15}>1.2×</option>
           </select>
         )}
-        {!ttsSupported() && !isVideoClock && <span className="text-xs" style={{ color: "var(--muted)" }}>Voice not supported in this browser</span>}
+        {!ttsSupported() && !isVideoClock && <span className="text-xs" style={{ color: "var(--muted)" }}><Tr en="Voice not supported in this browser" si="මෙම බ්‍රව්සරයේ හඬ සහාය නැත" /></span>}
       </div>
 
       {/* ---- Transcript ---- */}
@@ -345,7 +346,7 @@ export default function ConversationPlayer({
           const { out } = parsed[i];
           return (
             <div key={i} ref={(el) => { lineRefs.current[i] = el; }} className={`player-line ${active === i ? "active" : ""}`} onClick={() => clickLine(i)}>
-              <div className="text-xs font-semibold mb-1" style={{ color: "#7dd3fc" }}>{l.speaker}</div>
+              <div className="text-xs font-semibold mb-1" style={{ color: "var(--accent)" }}>{l.speaker}</div>
               <div className="leading-snug">
                 {out.map((g, gi) => (
                   <span key={gi} className="word">
@@ -358,7 +359,7 @@ export default function ConversationPlayer({
             </div>
           );
         })}
-        {!lines.length && <p className="text-center py-6" style={{ color: "var(--muted)" }}>Transcript coming soon.</p>}
+        {!lines.length && <p className="text-center py-6" style={{ color: "var(--muted)" }}><Tr en="Transcript coming soon." si="පිටපත ළඟදීම." /></p>}
       </div>
 
       {/* ---- Controls ---- */}
@@ -370,7 +371,7 @@ export default function ConversationPlayer({
           step={isVideoClock ? 0.1 : 1}
           value={progressVal}
           onChange={(e) => seek(Number(e.target.value))}
-          className="w-full accent-emerald-400"
+          className="w-full" style={{ accentColor: "var(--primary)" }}
           aria-label="Progress"
         />
         <div className="flex items-center justify-between text-xs" style={{ color: "var(--muted)" }}>

@@ -4,17 +4,59 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import InstallButton from "./InstallButton";
+import Tr from "./Tr";
+import { useLang, useTheme, useT } from "@/lib/prefs";
 
 const LINKS = [
-  { href: "/", label: "Home", icon: "🏠" },
-  { href: "/grammar", label: "Grammar", icon: "📘" },
-  { href: "/grammar/verbs", label: "1000 Verbs", icon: "⚡" },
-  { href: "/books", label: "Books", icon: "📚" },
-  { href: "/videos", label: "Videos", icon: "🎬" },
+  { href: "/", en: "Home", si: "මුල් පිටුව", icon: "🏠" },
+  { href: "/grammar", en: "Grammar", si: "ව්‍යාකරණ", icon: "📘" },
+  { href: "/grammar/verbs", en: "1000 Verbs", si: "ක්‍රියා පද", icon: "⚡" },
+  { href: "/books", en: "Books", si: "පොත්", icon: "📚" },
+  { href: "/videos", en: "Videos", si: "වීඩියෝ", icon: "🎬" },
 ];
+const MORE = [
+  { href: "/grammar/be", en: "Verb Be", si: "Verb Be", icon: "🙂" },
+  { href: "/grammar/either", en: "Either", si: "Either", icon: "↔️" },
+  { href: "/grammar/neither", en: "Neither", si: "Neither", icon: "🚫" },
+  { href: "/grammar/idioms", en: "Idioms", si: "වාග් ප්‍රයෝග", icon: "💡" },
+  { href: "/grammar/phrases", en: "Phrases", si: "වාක්‍ය ඛණ්ඩ", icon: "💬" },
+  { href: "/books/flight", en: "Flight", si: "ගුවන් ගමන", icon: "✈️" },
+  { href: "/admin", en: "Admin", si: "පරිපාලක", icon: "🔐" },
+];
+
+export function LangSwitch() {
+  const [lang, setLang] = useLang();
+  return (
+    <div className="seg" role="group" aria-label="Language / භාෂාව">
+      <button className={lang === "en" ? "on" : ""} onClick={() => setLang("en")} aria-pressed={lang === "en"}>
+        EN
+      </button>
+      <button className={`si ${lang === "si" ? "on" : ""}`} onClick={() => setLang("si")} aria-pressed={lang === "si"}>
+        සිං
+      </button>
+    </div>
+  );
+}
+
+function ThemeSwitch() {
+  const [theme, setTheme] = useTheme();
+  const t = useT();
+  const dark = theme === "dark";
+  return (
+    <button
+      className="icon-btn"
+      onClick={() => setTheme(dark ? "light" : "dark")}
+      aria-label={dark ? t("Light mode", "එළිය මාදිලිය") : t("Dark mode", "අඳුරු මාදිලිය")}
+      title={dark ? t("Light mode", "එළිය මාදිලිය") : t("Dark mode", "අඳුරු මාදිලිය")}
+    >
+      {dark ? "☀️" : "🌙"}
+    </button>
+  );
+}
 
 export default function Nav() {
   const path = usePathname();
+  const t = useT();
   const [user, setUser] = useState<{ name: string } | null>(null);
   const [open, setOpen] = useState(false);
 
@@ -23,43 +65,64 @@ export default function Nav() {
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => setUser(d?.user ?? null))
       .catch(() => {});
+    setOpen(false);
   }, [path]);
 
-  const active = (h: string) => (h === "/" ? path === "/" : path.startsWith(h) && !(h === "/grammar" && path.startsWith("/grammar/verbs")));
+  const active = (h: string) =>
+    h === "/" ? path === "/" : path === h || (path.startsWith(h + "/") && !(h === "/grammar" && path.startsWith("/grammar/verbs")));
 
   return (
-    <header className="no-print sticky top-0 z-40 backdrop-blur-xl" style={{ background: "rgba(7,11,29,.7)", borderBottom: "1px solid var(--card-b)" }}>
-      <div className="max-w-6xl mx-auto px-4 h-16 flex items-center gap-3">
-        <Link href="/" className="flex items-center gap-2 font-extrabold text-lg mr-2">
-          <span className="grid place-items-center w-9 h-9 rounded-xl" style={{ background: "linear-gradient(135deg,#7c5cff,#22d3ee)", boxShadow: "0 4px 0 #3b25a8" }}>
+    <header className="no-print sticky top-0 z-40 site-nav">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-2">
+        <Link href="/" className="flex items-center gap-2 font-extrabold text-lg mr-3 shrink-0">
+          <span className="grid place-items-center w-9 h-9 rounded-xl text-white text-sm" style={{ background: "linear-gradient(135deg,#6d4aff,#22d3ee)", boxShadow: "0 3px 0 #3f22c2" }}>
             En
           </span>
-          <span className="hidden sm:inline">English Master</span>
+          <span className="hidden sm:inline">
+            English Master <span style={{ color: "var(--primary)" }}>3D</span>
+          </span>
         </Link>
-        <nav className="hidden md:flex items-center gap-1">
+
+        <nav className="hidden lg:flex items-center gap-1">
           {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className={`chip ${active(l.href) ? "on" : ""}`}>
-              {l.icon} {l.label}
+            <Link key={l.href} href={l.href} className={`nav-link ${active(l.href) ? "on" : ""}`}>
+              <span aria-hidden>{l.icon}</span> <Tr en={l.en} si={l.si} />
             </Link>
           ))}
         </nav>
+
         <div className="ml-auto flex items-center gap-2">
-          <InstallButton />
+          <LangSwitch />
+          <ThemeSwitch />
+          <span className="hidden md:inline-flex">
+            <InstallButton />
+          </span>
           {user ? (
-            <Link href="/account" className="btn3d sm cyan">👤 {user.name.split(" ")[0]}</Link>
+            <Link href="/account" className="btn3d sm cyan hidden sm:inline-flex">👤 {user.name.split(" ")[0]}</Link>
           ) : (
-            <Link href="/login" className="btn3d sm cyan">Login</Link>
+            <Link href="/login" className="btn3d sm hidden sm:inline-flex">
+              <Tr en="Log in" si="පිවිසෙන්න" />
+            </Link>
           )}
-          <button className="md:hidden btn3d sm ghost" onClick={() => setOpen((o) => !o)} aria-label="Menu">☰</button>
+          <button className="icon-btn lg:hidden" onClick={() => setOpen((o) => !o)} aria-label={t("Menu", "මෙනුව")} aria-expanded={open}>
+            {open ? "✕" : "☰"}
+          </button>
         </div>
       </div>
+
       {open && (
-        <nav className="md:hidden px-4 pb-3 flex flex-wrap gap-2" onClick={() => setOpen(false)}>
-          {[...LINKS, { href: "/grammar/idioms", label: "Idioms", icon: "💡" }, { href: "/grammar/phrases", label: "Phrases", icon: "💬" }, { href: "/admin", label: "Admin", icon: "🔐" }].map((l) => (
-            <Link key={l.href} href={l.href} className={`chip ${active(l.href) ? "on" : ""}`}>
-              {l.icon} {l.label}
+        <nav className="lg:hidden border-t px-4 py-3 grid grid-cols-2 sm:grid-cols-3 gap-1" style={{ borderColor: "var(--border)" }}>
+          {[...LINKS, ...MORE].map((l) => (
+            <Link key={l.href} href={l.href} className={`nav-link ${active(l.href) ? "on" : ""}`}>
+              <span aria-hidden>{l.icon}</span> <Tr en={l.en} si={l.si} />
             </Link>
           ))}
+          <Link href={user ? "/account" : "/login"} className="nav-link sm:hidden">
+            👤 {user ? user.name.split(" ")[0] : <Tr en="Log in" si="පිවිසෙන්න" />}
+          </Link>
+          <div className="col-span-2 sm:col-span-3 pt-2 md:hidden">
+            <InstallButton />
+          </div>
         </nav>
       )}
     </header>

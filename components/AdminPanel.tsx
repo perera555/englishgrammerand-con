@@ -43,10 +43,10 @@ function PinPad({ onOk }: { onOk: () => void }) {
         <h1 className="title-3d text-2xl">Admin PIN</h1>
         <div className="flex justify-center gap-3">
           {[0, 1, 2, 3].map((i) => (
-            <span key={i} className="w-4 h-4 rounded-full" style={{ background: i < pin.length ? "#a78bfa" : "rgba(255,255,255,.15)", boxShadow: "0 3px 0 rgba(0,0,0,.4)" }} />
+            <span key={i} className="w-4 h-4 rounded-full" style={{ background: i < pin.length ? "#a78bfa" : "var(--track)", boxShadow: "0 3px 0 var(--ledge)" }} />
           ))}
         </div>
-        {err && <p className="text-sm" style={{ color: "#fca5a5" }}>{err}</p>}
+        {err && <p className="text-sm" style={{ color: "var(--danger)" }}>{err}</p>}
         <div className="grid grid-cols-3 gap-3">
           {["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "⌫"].map((k) => (
             <button key={k} className="btn3d ghost text-xl" style={{ height: 56 }} onClick={() => press(k)}>{k}</button>

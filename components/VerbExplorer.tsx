@@ -6,10 +6,13 @@ import { past, pastParticiple, ing, third, buildSentences, FORMS, PRONOUNS, TENS
 import FormTable from "./FormTable";
 import PatternTable from "./PatternTable";
 import SpeakButton from "./SpeakButton";
+import Tr from "./Tr";
+import { useT } from "@/lib/prefs";
 
 const PAGE = 60;
 
 export default function VerbExplorer({ items, kind }: { items: Verb[]; kind: "verb" | "idiom" | "phrase" }) {
+  const t = useT();
   const [q, setQ] = useState("");
   const [letter, setLetter] = useState("");
   const [page, setPage] = useState(0);
@@ -38,8 +41,8 @@ export default function VerbExplorer({ items, kind }: { items: Verb[]; kind: "ve
     <div className="space-y-6">
       <div className="card3d p-4 space-y-3">
         <div className="flex flex-wrap gap-2">
-          <button className={`chip ${mode === "one" ? "on" : ""}`} onClick={() => { setMode("one"); setPage(0); }}>👆 Pick one</button>
-          <button className={`chip ${mode === "all" ? "on" : ""}`} onClick={() => { setMode("all"); setPage(0); }}>📚 All tables (7 sentences each)</button>
+          <button className={`chip ${mode === "one" ? "on" : ""}`} onClick={() => { setMode("one"); setPage(0); }}>👆 <Tr en="Pick one" si="එකක් තෝරන්න" /></button>
+          <button className={`chip ${mode === "all" ? "on" : ""}`} onClick={() => { setMode("all"); setPage(0); }}>📚 <Tr en="All tables (7 sentences each)" si="සියලු වගු (වාක්‍ය 7 බැගින්)" /></button>
         </div>
         {mode === "all" && (
           <div className="flex flex-wrap gap-1">
@@ -50,7 +53,7 @@ export default function VerbExplorer({ items, kind }: { items: Verb[]; kind: "ve
         )}
         <input
           className="input"
-          placeholder={`Search ${items.length} ${kind}s in English or Sinhala… (e.g. eat / කනවා)`}
+          placeholder={t(`Search ${items.length} ${kind}s in English or Sinhala… (e.g. eat / කනවා)`, `${items.length} න් ඉංග්‍රීසියෙන් හෝ සිංහලෙන් සොයන්න… (උදා. eat / කනවා)`)}
           value={q}
           onChange={(e) => {
             setQ(e.target.value);
@@ -58,14 +61,14 @@ export default function VerbExplorer({ items, kind }: { items: Verb[]; kind: "ve
           }}
         />
         <div className="flex flex-wrap gap-1">
-          <button className={`chip ${!letter ? "on" : ""}`} onClick={() => { setLetter(""); setPage(0); }}>All</button>
+          <button className={`chip ${!letter ? "on" : ""}`} onClick={() => { setLetter(""); setPage(0); }}><Tr en="All" si="සියල්ල" /></button>
           {"abcdefghijklmnopqrstuvwxyz".split("").map((l) => (
             <button key={l} className={`chip ${letter === l ? "on" : ""}`} onClick={() => { setLetter(l); setPage(0); }}>
               {l.toUpperCase()}
             </button>
           ))}
         </div>
-        <div className="text-xs" style={{ color: "var(--muted)" }}>{filtered.length} found · tap any item to see all its sentences</div>
+        <div className="text-xs" style={{ color: "var(--muted)" }}><Tr en={`${filtered.length} found · tap any item to see all its sentences`} si={`${filtered.length} ක් හමු විය · සියලු වාක්‍ය බැලීමට ඕනෑම එකක් ඔබන්න`} /></div>
         {mode === "one" && <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
           {shown.map((v) => (
             <button
@@ -73,9 +76,10 @@ export default function VerbExplorer({ items, kind }: { items: Verb[]; kind: "ve
               onClick={() => pick(v)}
               className="text-left rounded-xl px-3 py-2 transition"
               style={{
-                background: sel.en === v.en ? "linear-gradient(180deg,#8f74ff,#6a46ff)" : "rgba(255,255,255,.05)",
-                boxShadow: sel.en === v.en ? "0 4px 0 #4527c9" : "0 3px 0 rgba(0,0,0,.4)",
-                border: "1px solid var(--card-b)",
+                background: sel.en === v.en ? "var(--primary)" : "var(--surface-2)",
+                color: sel.en === v.en ? "#fff" : "inherit",
+                boxShadow: sel.en === v.en ? "0 3px 0 var(--primary-ledge)" : "0 2px 0 var(--ledge)",
+                border: "1px solid var(--border)",
               }}
             >
               <div className="font-semibold">{v.en}</div>
@@ -85,9 +89,9 @@ export default function VerbExplorer({ items, kind }: { items: Verb[]; kind: "ve
         </div>}
         {pages > 1 && (
           <div className="flex items-center justify-center gap-3">
-            <button className="btn3d sm ghost" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>← Prev</button>
+            <button className="btn3d sm ghost" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>← <Tr en="Prev" si="පෙර" /></button>
             <span className="text-sm">{page + 1} / {pages}</span>
-            <button className="btn3d sm ghost" disabled={page >= pages - 1} onClick={() => setPage((p) => p + 1)}>Next →</button>
+            <button className="btn3d sm ghost" disabled={page >= pages - 1} onClick={() => setPage((p) => p + 1)}><Tr en="Next" si="ඊළඟ" /> →</button>
           </div>
         )}
       </div>
@@ -101,10 +105,10 @@ export default function VerbExplorer({ items, kind }: { items: Verb[]; kind: "ve
                 <span className="chip">#{filtered.indexOf(v) + 1}</span>
                 <h2 className="title-3d text-2xl">{v.en}</h2>
                 <SpeakButton text={v.en} />
-                <span className="si text-lg" style={{ color: "#fcd34d" }}>{v.si}</span>
+                <span className="si text-lg" style={{ color: "var(--si)" }}>{v.si}</span>
                 <span className="text-xs ml-auto" style={{ color: "var(--muted)" }}>{TENSES.find((x) => x.id === tense)!.name}</span>
               </div>
-              {v.ov.m && <p className="text-sm" style={{ color: "var(--muted)" }}>Meaning: {v.ov.m}</p>}
+              {v.ov.m && <p className="text-sm" style={{ color: "var(--muted)" }}><Tr en="Meaning:" si="තේරුම:" /> {v.ov.m}</p>}
               <FormTable
                 rows={PRONOUNS.map((p) => ({
                   pronoun: p.en,
@@ -114,22 +118,22 @@ export default function VerbExplorer({ items, kind }: { items: Verb[]; kind: "ve
               />
               {i === shown.length - 1 && pages > 1 && (
                 <div className="flex items-center justify-center gap-3 pt-2">
-                  <button className="btn3d sm ghost" disabled={page === 0} onClick={() => { setPage((p) => p - 1); window.scrollTo({ top: 0 }); }}>← Prev</button>
+                  <button className="btn3d sm ghost" disabled={page === 0} onClick={() => { setPage((p) => p - 1); window.scrollTo({ top: 0 }); }}>← <Tr en="Prev" si="පෙර" /></button>
                   <span className="text-sm">{page + 1} / {pages}</span>
-                  <button className="btn3d sm ghost" disabled={page >= pages - 1} onClick={() => { setPage((p) => p + 1); window.scrollTo({ top: 0 }); }}>Next →</button>
+                  <button className="btn3d sm ghost" disabled={page >= pages - 1} onClick={() => { setPage((p) => p + 1); window.scrollTo({ top: 0 }); }}><Tr en="Next" si="ඊළඟ" /> →</button>
                 </div>
               )}
             </section>
           );
         })}
 
-      {mode === "one" && <div id="pattern" className="card3d p-5 space-y-4 scroll-mt-20">
+      {mode === "one" && <div id="pattern" className="card3d p-5 sm:p-6 space-y-4 scroll-mt-24">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="title-3d text-3xl">{sel.en}</h2>
           <SpeakButton text={sel.en} small={false} />
-          <span className="si text-xl" style={{ color: "#fcd34d" }}>{sel.si}</span>
+          <span className="si text-xl" style={{ color: "var(--si)" }}>{sel.si}</span>
         </div>
-        {sel.ov.m && <p style={{ color: "var(--muted)" }}>Meaning: {sel.ov.m}</p>}
+        {sel.ov.m && <p style={{ color: "var(--muted)" }}><Tr en="Meaning:" si="තේරුම:" /> {sel.ov.m}</p>}
         {kind === "verb" && (
           <div className="flex flex-wrap gap-2 text-sm">
             <span className="chip">V1: {sel.en}</span>

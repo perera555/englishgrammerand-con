@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Book } from "@/lib/books/parse";
 import ConversationPlayer from "./ConversationPlayer";
+import Tr from "./Tr";
 
 export default function BookReader({ book, pdfHref, printHref }: { book: Book; pdfHref?: string; printHref?: string }) {
   const [sel, setSel] = useState(0);
@@ -35,24 +36,24 @@ export default function BookReader({ book, pdfHref, printHref }: { book: Book; p
     <div className="space-y-6">
       <header className="flex flex-wrap items-end gap-4">
         <div>
-          <span className="chip" style={{ background: `${book.color}33`, borderColor: book.color }}>{book.level} · <span className="si">{book.levelSi}</span></span>
-          <h1 className="title-3d text-4xl mt-2">{book.n ? `Book ${book.n}: ` : ""}{book.title}</h1>
-          {loggedIn && <p className="text-sm mt-1" style={{ color: "var(--ok)" }}>✓ {count} / {book.conversations.length} completed</p>}
+          <span className="chip">{book.level} · <span className="si">{book.levelSi}</span></span>
+          <h1 className="title-3d text-3xl sm:text-5xl mt-3">{book.n ? `Book ${book.n}: ` : ""}{book.title}</h1>
+          {loggedIn && <p className="text-sm mt-1" style={{ color: "var(--ok)" }}>✓ {count} / {book.conversations.length} <Tr en="completed" si="අවසන්" /></p>}
         </div>
         <div className="ml-auto flex flex-wrap gap-2 no-print">
-          {pdfHref && <a href={pdfHref} download className="btn3d gold">⬇ Download PDF</a>}
-          {printHref && <Link href={printHref} className="btn3d ghost">🖨 Print / Save PDF</Link>}
+          {pdfHref && <a href={pdfHref} download className="btn3d gold">⬇ <Tr en="Download PDF" si="PDF බාගන්න" /></a>}
+          {printHref && <Link href={printHref} className="btn3d ghost">🖨 <Tr en="Print" si="මුද්‍රණය" /></Link>}
         </div>
       </header>
 
       <div className="grid lg:grid-cols-[320px_1fr] gap-6">
-        <aside className="card3d p-3 space-y-1 h-max lg:sticky lg:top-20 max-h-[75vh] overflow-y-auto">
+        <aside className="card3d side-sticky p-3 space-y-1 h-max self-start max-h-[75vh] overflow-y-auto">
           {book.conversations.map((c, i) => (
             <button
               key={c.id}
               onClick={() => setSel(i)}
               className="w-full text-left rounded-xl px-3 py-2 transition flex gap-2"
-              style={{ background: sel === i ? "linear-gradient(180deg,#8f74ff,#6a46ff)" : "transparent", boxShadow: sel === i ? "0 4px 0 #4527c9" : "none" }}
+              style={{ background: sel === i ? "var(--primary)" : "transparent", color: sel === i ? "#fff" : "inherit", boxShadow: sel === i ? "0 3px 0 var(--primary-ledge)" : "none" }}
             >
               <span className="opacity-60 w-6 shrink-0">{done.has(c.id) ? "✅" : `${i + 1}.`}</span>
               <span>
@@ -65,13 +66,13 @@ export default function BookReader({ book, pdfHref, printHref }: { book: Book; p
         <div className="space-y-3">
           <ConversationPlayer key={conv.id} title={conv.title} si={conv.si} lines={conv.lines} onComplete={() => markDone(conv.id)} />
           <div className="flex justify-between no-print">
-            <button className="btn3d ghost" disabled={sel === 0} onClick={() => setSel((s) => s - 1)}>← Previous</button>
+            <button className="btn3d ghost" disabled={sel === 0} onClick={() => setSel((s) => s - 1)}>← <Tr en="Previous" si="පෙර" /></button>
             {loggedIn ? (
-              <button className="btn3d cyan" onClick={() => markDone(conv.id)}>{done.has(conv.id) ? "✓ Completed" : "Mark complete"}</button>
+              <button className="btn3d cyan" onClick={() => markDone(conv.id)}>{done.has(conv.id) ? <>✓ <Tr en="Completed" si="අවසන්" /></> : <Tr en="Mark complete" si="අවසන් ලෙස සලකුණු කරන්න" />}</button>
             ) : (
-              <Link href="/login" className="btn3d ghost sm self-center">Log in to save progress</Link>
+              <Link href="/login" className="btn3d ghost sm self-center"><Tr en="Log in to save progress" si="ප්‍රගතිය සුරැකීමට පිවිසෙන්න" /></Link>
             )}
-            <button className="btn3d ghost" disabled={sel === book.conversations.length - 1} onClick={() => setSel((s) => s + 1)}>Next →</button>
+            <button className="btn3d ghost" disabled={sel === book.conversations.length - 1} onClick={() => setSel((s) => s + 1)}><Tr en="Next" si="ඊළඟ" /> →</button>
           </div>
         </div>
       </div>

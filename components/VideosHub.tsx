@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import ConversationPlayer, { videoKind, type PlayerLine } from "./ConversationPlayer";
+import PageHeader from "./PageHeader";
+import Tr from "./Tr";
 
 type Video = { id: number; title: string; level: string; url: string; transcript: PlayerLine[] };
 export type Reel = { id: string; title: string; si: string; level: string; color: string; lines: PlayerLine[] };
@@ -24,24 +26,22 @@ export default function VideosHub({ reels }: { reels: Reel[] }) {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end gap-4">
-        <div>
-          <h1 className="title-3d text-4xl">Conversation Videos</h1>
-          <p className="si" style={{ color: "var(--muted)" }}>සැබෑ සංවාද වීඩියෝ සහ රීල්ස් — වචන තේරුම් සහ සිංහල පරිවර්තනය සමඟ</p>
-        </div>
-        <div className="ml-auto flex gap-2">
-          <button className={`chip ${tab === "real" ? "on" : ""}`} onClick={() => setTab("real")}>🎬 Real Videos</button>
-          <button className={`chip ${tab === "reels" ? "on" : ""}`} onClick={() => setTab("reels")}>📱 Practice Reels ({reels.length})</button>
-        </div>
-      </header>
+      <PageHeader
+        eyebrow={{ en: "Real people, real English", si: "සැබෑ මිනිසුන්, සැබෑ ඉංග්‍රීසි" }}
+        title={{ en: "Conversation Videos", si: "සංවාද වීඩියෝ" }}
+        text={{ en: "Watch real conversations and follow the transcript with word meanings and Sinhala translation.", si: "සැබෑ සංවාද නරඹා, වචන තේරුම් සහ සිංහල පරිවර්තනය සමඟ පිටපත අනුගමනය කරන්න." }}
+      >
+        <button className={`chip ${tab === "real" ? "on" : ""}`} onClick={() => setTab("real")}>🎬 <Tr en="Real videos" si="සැබෑ වීඩියෝ" /></button>
+        <button className={`chip ${tab === "reels" ? "on" : ""}`} onClick={() => setTab("reels")}>📱 <Tr en="Practice reels" si="පුහුණු රීල්ස්" /> ({reels.length})</button>
+      </PageHeader>
 
       {tab === "real" && (
         <>
-          {error && <div className="card3d p-4" style={{ color: "#fca5a5" }}>{error}</div>}
-          {!videos && !error && <div className="card3d p-6 animate-pulse">Loading videos…</div>}
+          {error && <div className="card3d p-4" style={{ color: "var(--danger)" }}>{error}</div>}
+          {!videos && !error && <div className="card3d p-6 animate-pulse"><Tr en="Loading videos…" si="වීඩියෝ පූරණය වෙමින්…" /></div>}
           {open ? (
             <div className="max-w-xl mx-auto space-y-3">
-              <button className="btn3d ghost sm" onClick={() => setOpen(null)}>← All videos</button>
+              <button className="btn3d ghost sm" onClick={() => setOpen(null)}>← <Tr en="All videos" si="සියලු වීඩියෝ" /></button>
               <ConversationPlayer key={open.id} title={open.title} lines={open.transcript ?? []} videoUrl={open.url} />
             </div>
           ) : (
@@ -50,10 +50,10 @@ export default function VideosHub({ reels }: { reels: Reel[] }) {
                 <button key={v.id} onClick={() => setOpen(v)} className="scene text-left">
                   <div className="card3d overflow-hidden hover:-translate-y-1" style={{ aspectRatio: "9/14" }}>
                     <div className="h-full flex flex-col justify-end p-4 relative" style={{ background: "linear-gradient(160deg,#1e3a8a,#0f172a 60%,#7c2d12)" }}>
-                      <div className="absolute inset-0 grid place-items-center text-6xl opacity-80">▶</div>
+                      <div className="absolute inset-0 grid place-items-center text-6xl opacity-80 text-white">▶</div>
                       <span className="chip mb-2 self-start">{videoKind(v.url) === "facebook" ? "Facebook" : videoKind(v.url) === "youtube" ? "YouTube" : "Video"} · {v.level}</span>
-                      <div className="font-bold relative">{v.title}</div>
-                      <div className="text-xs relative" style={{ color: "var(--muted)" }}>{v.transcript?.length ? `${v.transcript.length} lines · synced transcript` : "Transcript coming soon"}</div>
+                      <div className="font-bold relative text-white">{v.title}</div>
+                      <div className="text-xs relative" style={{ color: "#cbd5e1" }}>{v.transcript?.length ? <Tr en={`${v.transcript.length} lines · synced transcript`} si={`පේළි ${v.transcript.length} · සමමුහුර්ත පිටපත`} /> : <Tr en="Transcript coming soon" si="පිටපත ඉක්මනින්" />}</div>
                     </div>
                   </div>
                 </button>
@@ -61,7 +61,7 @@ export default function VideosHub({ reels }: { reels: Reel[] }) {
             </div>
           )}
           <p className="text-sm" style={{ color: "var(--muted)" }}>
-            Admins can add more real videos (Facebook reels, YouTube or MP4) with a timed transcript from the Admin panel.
+            <Tr en="Admins can add more real videos (Facebook reels, YouTube or MP4) with a timed transcript from the Admin panel." si="පරිපාලකයින්ට පරිපාලක පුවරුවෙන් කාල සලකුණු කළ පිටපතක් සමඟ තවත් සැබෑ වීඩියෝ (Facebook, YouTube හෝ MP4) එක් කළ හැක." />
           </p>
         </>
       )}
@@ -96,7 +96,7 @@ function ReelFeed({ reels }: { reels: Reel[] }) {
         {levels.map((l) => (
           <button key={l} className={`chip ${level === l ? "on" : ""}`} onClick={() => { setLevel(l); setI(0); }}>{l}</button>
         ))}
-        <button className="chip" onClick={() => setI(Math.floor(Math.random() * list.length))}>🔀 Shuffle</button>
+        <button className="chip" onClick={() => setI(Math.floor(Math.random() * list.length))}>🔀 <Tr en="Shuffle" si="අහඹු" /></button>
       </div>
       <div
         className="max-w-md mx-auto relative"
@@ -109,15 +109,15 @@ function ReelFeed({ reels }: { reels: Reel[] }) {
         }}
       >
         <div className="flex items-center justify-between mb-2 text-sm">
-          <span className="chip" style={{ background: `${r.color}33`, borderColor: r.color }}>{r.level}</span>
-          <span style={{ color: "var(--muted)" }}>Reel {i + 1} / {list.length}</span>
+          <span className="chip">{r.level}</span>
+          <span style={{ color: "var(--muted)" }}><Tr en="Reel" si="රීල්" /> {i + 1} / {list.length}</span>
         </div>
         <ConversationPlayer key={r.id} title={r.title} si={r.si} lines={r.lines} />
         <div className="flex justify-center gap-4 mt-4">
-          <button className="btn3d ghost" onClick={() => go(-1)}>▲ Previous reel</button>
-          <button className="btn3d" onClick={() => go(1)}>Next reel ▼</button>
+          <button className="btn3d ghost" onClick={() => go(-1)}>▲ <Tr en="Previous" si="පෙර" /></button>
+          <button className="btn3d" onClick={() => go(1)}><Tr en="Next" si="ඊළඟ" /> ▼</button>
         </div>
-        <p className="text-center text-xs mt-2" style={{ color: "var(--muted)" }}>Swipe up/down or use ↑ ↓ keys</p>
+        <p className="text-center text-xs mt-2" style={{ color: "var(--muted)" }}><Tr en="Swipe up/down or use ↑ ↓ keys" si="ඉහළට/පහළට ස්වයිප් කරන්න හෝ ↑ ↓ යතුරු භාවිතා කරන්න" /></p>
       </div>
     </div>
   );

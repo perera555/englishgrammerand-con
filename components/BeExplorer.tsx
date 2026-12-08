@@ -4,10 +4,13 @@ import { useMemo, useState } from "react";
 import { buildBe, label, type BeItem } from "@/lib/be/engine";
 import FormTable from "./FormTable";
 import SpeakButton from "./SpeakButton";
+import Tr from "./Tr";
+import { useT } from "@/lib/prefs";
 
 const PAGE = 10;
 
 export default function BeExplorer({ items }: { items: BeItem[] }) {
+  const t = useT();
   const [q, setQ] = useState("");
   const [page, setPage] = useState(0);
 
@@ -26,11 +29,11 @@ export default function BeExplorer({ items }: { items: BeItem[] }) {
   const pager = () =>
     pages > 1 ? (
       <div className="flex flex-wrap items-center justify-center gap-2">
-        <button className="btn3d sm ghost" disabled={page === 0} onClick={() => go(page - 1)}>← Prev</button>
-        <span className="text-sm">
-          Page{" "}
+        <button className="btn3d sm ghost" disabled={page === 0} onClick={() => go(page - 1)}>← <Tr en="Prev" si="පෙර" /></button>
+        <span className="text-sm inline-flex items-center gap-2 whitespace-nowrap">
+          <Tr en="Page" si="පිටුව" />{" "}
           <input
-            className="input inline-block w-20 text-center py-1"
+            className="input inline-block text-center py-1" style={{ width: 80 }}
             type="number"
             min={1}
             max={pages}
@@ -39,7 +42,7 @@ export default function BeExplorer({ items }: { items: BeItem[] }) {
           />{" "}
           / {pages}
         </span>
-        <button className="btn3d sm ghost" disabled={page >= pages - 1} onClick={() => go(page + 1)}>Next →</button>
+        <button className="btn3d sm ghost" disabled={page >= pages - 1} onClick={() => go(page + 1)}><Tr en="Next" si="ඊළඟ" /> →</button>
       </div>
     ) : null;
 
@@ -48,7 +51,7 @@ export default function BeExplorer({ items }: { items: BeItem[] }) {
       <div className="card3d p-4 space-y-3">
         <input
           className="input"
-          placeholder={`Search ${items.length} words in English or Sinhala… (e.g. happy / සතුටින්)`}
+          placeholder={t(`Search ${items.length} words in English or Sinhala… (e.g. happy / සතුටින්)`, `වචන ${items.length} න් සොයන්න… (උදා. happy / සතුටින්)`)}
           value={q}
           onChange={(e) => {
             setQ(e.target.value);
@@ -56,7 +59,7 @@ export default function BeExplorer({ items }: { items: BeItem[] }) {
           }}
         />
         <div className="text-xs" style={{ color: "var(--muted)" }}>
-          {filtered.length} found · {filtered.length * 7} sentence rows · {filtered.length * 28} sentences
+          <Tr en={`${filtered.length} found · ${filtered.length * 28} sentences`} si={`${filtered.length} ක් හමු විය · වාක්‍ය ${filtered.length * 28}`} />
         </div>
         {pager()}
       </div>
@@ -67,12 +70,12 @@ export default function BeExplorer({ items }: { items: BeItem[] }) {
             <span className="chip">#{n}</span>
             <h2 className="title-3d text-2xl">be {label(it.en)}</h2>
             <SpeakButton text={`be ${label(it.en)}`} />
-            <span className="si text-lg" style={{ color: "#fcd34d" }}>{label(it.si)}</span>
+            <span className="si text-lg" style={{ color: "var(--si)" }}>{label(it.si)}</span>
           </div>
           <FormTable rows={buildBe(it)} />
         </section>
       ))}
-      {!shown.length && <div className="card3d p-6 text-center">Nothing found.</div>}
+      {!shown.length && <div className="card3d p-6 text-center"><Tr en="Nothing found." si="කිසිවක් හමු නොවීය." /></div>}
       {pager()}
     </div>
   );
