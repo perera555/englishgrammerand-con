@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline – English Master 3D</title>
+<script>
+try{var d=document.documentElement,l=localStorage.getItem("em-lang"),t=localStorage.getItem("em-theme");d.dataset.lang=l==="si"?"si":"en";d.dataset.theme=t==="dark"?"dark":"light";d.lang=d.dataset.lang}catch(e){}
+</script>
+<style>
+  :root { --bg:#f6f5fb; --surface:#fff; --text:#17153a; --muted:#5f5d7e; --border:#e6e3f3; --primary:#6d4aff; --ledge:#4b2fd1; --soft:#f0edff; }
+  [data-theme="dark"] { --bg:#0e0d22; --surface:#17163a; --text:#eceaff; --muted:#a9a6cc; --border:#2a2856; --soft:#221f4d; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; background:var(--bg); color:var(--text);
+         font-family: system-ui, "Segoe UI", "Iskoola Pota", "Noto Sans Sinhala", sans-serif; }
+  .card { max-width:520px; width:100%; background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:32px;
+          box-shadow:0 4px 0 var(--border), 0 20px 40px rgba(40,30,120,.08); text-align:center; }
+  .icon { font-size:56px; }
+  h1 { margin:8px 0 6px; font-size:28px; }
+  p { color:var(--muted); line-height:1.6; margin:0 0 20px; }
+  .btn { display:inline-block; border:0; cursor:pointer; background:var(--primary); color:#fff; font-weight:700; font-size:16px;
+         padding:12px 22px; border-radius:12px; box-shadow:0 4px 0 var(--ledge); text-decoration:none; }
+  .links { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:22px; }
+  .links a { color:var(--primary); background:var(--soft); padding:8px 12px; border-radius:999px; text-decoration:none; font-weight:600; font-size:14px; }
+  html[data-lang="si"] .en { display:none; }
+  html:not([data-lang="si"]) .si { display:none; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="icon">📴</div>
+    <h1><span class="en">You're offline</span><span class="si">ඔබ අන්තර්ජාලයට සම්බන්ධ නැත</span></h1>
+    <p>
+      <span class="en">This page hasn't been saved on this device yet. These pages work without internet:</span>
+      <span class="si">මෙම පිටුව තවම මෙම උපාංගයේ සුරැකී නැත. මෙම පිටු අන්තර්ජාලය නොමැතිව ක්‍රියා කරයි:</span>
+    </p>
+    <button class="btn" onclick="location.reload()"><span class="en">Try again</span><span class="si">නැවත උත්සාහ කරන්න</span></button>
+    <nav class="links">
+      <a href="/"><span class="en">Home</span><span class="si">මුල් පිටුව</span></a>
+      <a href="/grammar"><span class="en">Grammar</span><span class="si">ව්‍යාකරණ</span></a>
+      <a href="/grammar/be">Verb Be</a>
+      <a href="/grammar/verbs"><span class="en">1000 Verbs</span><span class="si">ක්‍රියා පද</span></a>
+      <a href="/grammar/either">Either</a>
+      <a href="/grammar/neither">Neither</a>
+      <a href="/grammar/idioms"><span class="en">Idioms</span><span class="si">වාග් ප්‍රයෝග</span></a>
+      <a href="/grammar/phrases"><span class="en">Phrases</span><span class="si">වාක්‍ය ඛණ්ඩ</span></a>
+      <a href="/books"><span class="en">Books</span><span class="si">පොත්</span></a>
+    </nav>
+  </main>
+</body>
+</html>

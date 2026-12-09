@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Tr from "./Tr";
 import { speak, stopSpeaking, ttsSupported } from "@/lib/speech";
+
+const noop = () => () => {};
 
 export type PlayerLine = {
   speaker: string;
@@ -279,6 +281,8 @@ export default function ConversationPlayer({
     ttsPlay(i);
   };
 
+  // server render assumes voice works, so the first browser render matches (no hydration error)
+  const canSpeak = useSyncExternalStore(noop, ttsSupported, () => true);
   const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
   const progressMax = isVideoClock ? duration || 1 : Math.max(1, lines.length - 1);
   const progressVal = isVideoClock ? time : Math.max(0, active);
@@ -337,7 +341,7 @@ export default function ConversationPlayer({
             <option value={1.15}>1.2×</option>
           </select>
         )}
-        {!ttsSupported() && !isVideoClock && <span className="text-xs" style={{ color: "var(--muted)" }}><Tr en="Voice not supported in this browser" si="මෙම බ්‍රව්සරයේ හඬ සහාය නැත" /></span>}
+        {!canSpeak && !isVideoClock && <span className="text-xs" style={{ color: "var(--muted)" }}><Tr en="Voice not supported in this browser" si="මෙම බ්‍රව්සරයේ හඬ සහාය නැත" /></span>}
       </div>
 
       {/* ---- Transcript ---- */}
