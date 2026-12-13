@@ -24,6 +24,13 @@ export function videoKind(url?: string): Kind {
   return "none";
 }
 
+/** Facebook's own embedded player for a reel/video link. Share links (facebook.com/share/…, fb.watch) can't be embedded. */
+export function facebookEmbed(url: string, wide = false) {
+  return /facebook\.com\/share\/|fb\.watch\//i.test(url)
+    ? null
+    : `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&width=${wide ? 640 : 380}`;
+}
+
 function youtubeId(url: string) {
   const m = url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);
   return m?.[1] ?? "";
@@ -90,6 +97,7 @@ export default function ConversationPlayer({
   lines,
   videoUrl,
   compact = false,
+  wide = false,
   onComplete,
 }: {
   title: string;
@@ -97,6 +105,8 @@ export default function ConversationPlayer({
   lines: PlayerLine[];
   videoUrl?: string;
   compact?: boolean;
+  /** landscape (16:9) Facebook video instead of a tall reel */
+  wide?: boolean;
   onComplete?: () => void;
 }) {
   const kind = videoKind(videoUrl);
@@ -304,14 +314,20 @@ export default function ConversationPlayer({
       {kind === "youtube" && <div ref={ytBox} className="w-full aspect-video bg-black [&>*]:w-full [&>*]:h-full" />}
       {kind === "facebook" && (
         <div className="w-full bg-black flex flex-col items-center">
-          <iframe
-            title={title}
-            src={`https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(videoUrl!)}&show_text=false&width=380`}
-            className="w-full max-w-[420px]"
-            style={{ aspectRatio: "9 / 16", border: 0 }}
-            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-            allowFullScreen
-          />
+          {facebookEmbed(videoUrl!) ? (
+            <iframe
+              title={title}
+              src={facebookEmbed(videoUrl!, wide)!}
+              className={wide ? "w-full" : "w-full max-w-[420px]"}
+              style={{ aspectRatio: wide ? "16 / 9" : "9 / 16", border: 0 }}
+              allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+              allowFullScreen
+            />
+          ) : (
+            <p className="text-center text-sm text-white p-6">
+              <Tr en="This Facebook share link can't play here." si="මෙම Facebook share සබැඳිය මෙහි වාදනය කළ නොහැක." />
+            </p>
+          )}
           <a href={videoUrl} target="_blank" rel="noreferrer" className="btn3d sm ghost my-2">
             <Tr en="Open on Facebook ↗" si="Facebook හි විවෘත කරන්න ↗" />
           </a>

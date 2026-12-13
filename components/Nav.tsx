@@ -10,11 +10,12 @@ import { useLang, useTheme, useT } from "@/lib/prefs";
 const LINKS = [
   { href: "/", en: "Home", si: "මුල් පිටුව", icon: "🏠" },
   { href: "/grammar", en: "Grammar", si: "ව්‍යාකරණ", icon: "📘" },
-  { href: "/grammar/verbs", en: "1000 Verbs", si: "ක්‍රියා පද", icon: "⚡" },
   { href: "/books", en: "Books", si: "පොත්", icon: "📚" },
   { href: "/videos", en: "Videos", si: "වීඩියෝ", icon: "🎬" },
+  { href: "/shadowing", en: "Shadowing", si: "Shadowing", icon: "🗣️" },
 ];
 const MORE = [
+  { href: "/grammar/verbs", en: "1000 Verbs", si: "ක්‍රියා පද", icon: "⚡" },
   { href: "/grammar/be", en: "Verb Be", si: "Verb Be", icon: "🙂" },
   { href: "/grammar/either", en: "Either", si: "Either", icon: "↔️" },
   { href: "/grammar/neither", en: "Neither", si: "Neither", icon: "🚫" },

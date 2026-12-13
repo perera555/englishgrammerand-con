@@ -34,6 +34,7 @@ const FOOTER = [
   { href: "/grammar/neither", en: "Neither", si: "Neither" },
   { href: "/books", en: "Books", si: "පොත්" },
   { href: "/videos", en: "Videos", si: "වීඩියෝ" },
+  { href: "/shadowing", en: "Shadowing practice", si: "Shadowing පුහුණුව" },
   { href: "/account", en: "My account", si: "මගේ ගිණුම" },
 ];
 

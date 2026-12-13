@@ -49,6 +49,13 @@ export default function Home() {
       text: { en: "Real conversation videos with a synced transcript and Sinhala meanings.", si: "සමමුහුර්ත පිටපත සහ සිංහල තේරුම් සමඟ සැබෑ සංවාද වීඩියෝ." },
     },
     {
+      href: "/shadowing",
+      icon: "🗣️",
+      tint: "var(--ok-soft)",
+      title: { en: "Shadowing Practice", si: "Shadowing පුහුණුව" },
+      text: { en: "Listen, speak along and get your pronunciation checked, sentence by sentence.", si: "සවන් දී, සමඟම කියා, වාක්‍යයෙන් වාක්‍යය ඔබේ උච්චාරණය පරීක්ෂා කරගන්න." },
+    },
+    {
       href: "/books/flight",
       icon: "✈️",
       tint: "var(--primary-soft)",
