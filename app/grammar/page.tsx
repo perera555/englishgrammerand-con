@@ -11,10 +11,13 @@ export const metadata = { title: "Grammar – English Master 3D" };
 
 export default function GrammarPage() {
   const cards = [
-    { href: "/grammar/be", icon: "🙂", tint: "var(--ok-soft)", title: { en: `Verb Be · ${BE_LIST.length}`, si: `Verb Be · ${BE_LIST.length}` }, sub: { en: "am / is / are tables", si: "am / is / are වගු" } },
+    { href: "/grammar/be", icon: "🙂", tint: "var(--ok-soft)", title: { en: `Verb Be · ${BE_LIST.length}`, si: `Verb Be · ${BE_LIST.length}` }, sub: { en: "am / was / have been … 9 tenses", si: "am / was / have been … කාල 9" } },
     { href: "/grammar/verbs", icon: "⚡", tint: "var(--primary-soft)", title: { en: `${VERBS.length} Verbs`, si: `ක්‍රියා පද ${VERBS.length}` }, sub: { en: "18 tenses, every pattern", si: "කාල 18, සියලු රටා" } },
-    { href: "/grammar/either", icon: "↔️", tint: "var(--primary-soft)", title: { en: "Either · 250", si: "Either · 250" }, sub: { en: "I don't … either", si: "මමත් … නැහැ" } },
-    { href: "/grammar/neither", icon: "🚫", tint: "var(--danger-soft)", title: { en: "Neither · 250", si: "Neither · 250" }, sub: { en: "… and neither do I", si: "… මමත් නැහැ" } },
+    { href: "/grammar/either", icon: "↔️", tint: "var(--primary-soft)", title: { en: "Either · 250", si: "Either · 250" }, sub: { en: "I don't … either · all tenses", si: "මමත් … නැහැ · සියලු කාල" } },
+    { href: "/grammar/neither", icon: "🚫", tint: "var(--danger-soft)", title: { en: "Neither · 250", si: "Neither · 250" }, sub: { en: "… and neither do I · all tenses", si: "… මමත් නැහැ · සියලු කාල" } },
+    { href: "/grammar/if", icon: "🔀", tint: "var(--accent-soft)", title: { en: "If · 1000", si: "If · 1000" }, sub: { en: "zero, 1st, 2nd, 3rd conditional", si: "කොන්දේසි වාක්‍ය 4 ම" } },
+    { href: "/grammar/would", icon: "🤔", tint: "var(--gold-soft)", title: { en: "Would · 1000", si: "Would · 1000" }, sub: { en: "would, would have, would like, would rather", si: "would සියලු භාවිත" } },
+    { href: "/grammar/used-to", icon: "🕰️", tint: "var(--ok-soft)", title: { en: "Used to · 1000", si: "Used to · 1000" }, sub: { en: "used to, be used to, get used to", si: "පුරුද්ද — used to" } },
     { href: "/grammar/idioms", icon: "💡", tint: "var(--accent-soft)", title: { en: `${IDIOM_LIST.length} Idioms`, si: `වාග් ප්‍රයෝග ${IDIOM_LIST.length}` }, sub: { en: "with meanings", si: "තේරුම් සමඟ" } },
     { href: "/grammar/phrases", icon: "💬", tint: "var(--gold-soft)", title: { en: `${PHRASE_LIST.length} Phrases`, si: `වාක්‍ය ඛණ්ඩ ${PHRASE_LIST.length}` }, sub: { en: "everyday English", si: "එදිනෙදා ඉංග්‍රීසි" } },
   ];

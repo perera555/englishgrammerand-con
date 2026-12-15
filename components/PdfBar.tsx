@@ -14,6 +14,9 @@ export default function PdfBar({ kind }: { kind: "grammar" | "be" | "verbs" | "i
       <div className="font-bold mr-2">
         <Tr en="PDF & Print" si="PDF සහ මුද්‍රණය" />
       </div>
+      <a className="btn3d sm" href="/grammar/print/all" target="_blank">
+        📚 <Tr en="All-in-one PDF" si="සියල්ල එක PDF එකක" />
+      </a>
       {kind === "grammar" && (
         <>
           <a className="btn3d gold sm" href="/pdf/english-master-grammar-guide.pdf" download>

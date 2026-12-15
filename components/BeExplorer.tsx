@@ -1,18 +1,20 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { buildBe, label, type BeItem } from "@/lib/be/engine";
+import { BE_TENSES, buildBe, label, type BeItem, type BeTenseId } from "@/lib/be/engine";
 import FormTable from "./FormTable";
 import SpeakButton from "./SpeakButton";
 import Tr from "./Tr";
 import { useT } from "@/lib/prefs";
 
-const PAGE = 10;
+const PAGE = 5;
 
 export default function BeExplorer({ items }: { items: BeItem[] }) {
   const t = useT();
   const [q, setQ] = useState("");
   const [page, setPage] = useState(0);
+  const [tense, setTense] = useState<BeTenseId | "all">("all");
+  const nT = tense === "all" ? BE_TENSES.length : 1;
 
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -58,8 +60,14 @@ export default function BeExplorer({ items }: { items: BeItem[] }) {
             setPage(0);
           }}
         />
+        <div className="flex flex-wrap gap-2">
+          <button className={`btn3d sm ${tense === "all" ? "" : "ghost"}`} onClick={() => setTense("all")}><Tr en="All 9 tenses" si="කාල 9 ම" /></button>
+          {BE_TENSES.map((T) => (
+            <button key={T.id} className={`btn3d sm ${tense === T.id ? "" : "ghost"}`} onClick={() => setTense(T.id)}>{T.name}</button>
+          ))}
+        </div>
         <div className="text-xs" style={{ color: "var(--muted)" }}>
-          <Tr en={`${filtered.length} found · ${filtered.length * 28} sentences`} si={`${filtered.length} ක් හමු විය · වාක්‍ය ${filtered.length * 28}`} />
+          <Tr en={`${filtered.length} found · ${(filtered.length * 28 * nT).toLocaleString()} sentences`} si={`${filtered.length} ක් හමු විය · වාක්‍ය ${(filtered.length * 28 * nT).toLocaleString()}`} />
         </div>
         {pager()}
       </div>
@@ -72,7 +80,17 @@ export default function BeExplorer({ items }: { items: BeItem[] }) {
             <SpeakButton text={`be ${label(it.en)}`} />
             <span className="si text-lg" style={{ color: "var(--si)" }}>{label(it.si)}</span>
           </div>
-          <FormTable rows={buildBe(it)} />
+          {BE_TENSES.filter((T) => tense === "all" || T.id === tense).map((T, k) => (
+            <div key={T.id} className="space-y-2">
+              <div className="flex flex-wrap items-baseline gap-2">
+                <span className="chip">{k + 1}</span>
+                <b>{T.name}</b>
+                <span className="si text-sm" style={{ color: "var(--si)" }}>{T.si}</span>
+                <code className="text-xs" style={{ color: "var(--muted)" }}>{T.formula}</code>
+              </div>
+              <FormTable rows={buildBe(it, T.id)} />
+            </div>
+          ))}
         </section>
       ))}
       {!shown.length && <div className="card3d p-6 text-center"><Tr en="Nothing found." si="කිසිවක් හමු නොවීය." /></div>}

@@ -4,13 +4,13 @@ import { FORM_HEAD } from "./FormTable";
 const cell: React.CSSProperties = { border: "1px solid #cfcfcf", padding: "4px 6px", verticalAlign: "top" };
 
 /** White, print-friendly version of the pronoun × form table */
-export function PrintFormTable({ rows, first = "Pronoun" }: { rows: FormRow[]; first?: string }) {
+export function PrintFormTable({ rows, first = "Pronoun", head = FORM_HEAD }: { rows: FormRow[]; first?: string; head?: string[] }) {
   return (
     <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 11, lineHeight: 1.35 }}>
       <thead>
         <tr style={{ background: "#efeaff" }}>
           <th style={{ ...cell, width: 64, textAlign: "left" }}>{first}</th>
-          {FORM_HEAD.map((h) => (
+          {head.map((h) => (
             <th key={h} style={{ ...cell, textAlign: "left" }}>{h}</th>
           ))}
         </tr>

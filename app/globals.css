@@ -229,6 +229,26 @@ table.pt td:last-child { border-radius: 0 12px 12px 0; border-right: 1px solid v
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--primary) 40%, transparent); border-radius: 10px; }
 
+/* Page numbers on every printed / PDF page (Chrome & Edge 131+) */
+@page {
+  size: A4;
+  margin: 14mm 12mm 16mm;
+  @bottom-center {
+    content: "Page " counter(page) " / " counter(pages);
+    font-size: 9pt;
+    color: #666;
+  }
+  @bottom-right {
+    content: "English Master";
+    font-size: 8pt;
+    color: #999;
+  }
+}
+/* no number on the cover page */
+@page :first {
+  @bottom-center { content: none; }
+  @bottom-right { content: none; }
+}
 @media print {
   body { background: #fff !important; color: #000 !important; }
   .no-print { display: none !important; }

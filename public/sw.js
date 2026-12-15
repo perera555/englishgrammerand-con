@@ -3,7 +3,7 @@
 // - Pages: network first (always fresh when online), saved copy when offline or the network is very slow.
 // - Static files, icons, PDFs: saved copy first (their names change when they change).
 // Bump VERSION to force every installed app to re-download everything.
-const VERSION = "v2";
+const VERSION = "v4";
 const PAGES = "em-pages-" + VERSION;
 const STATIC = "em-static-" + VERSION;
 const OFFLINE_URL = "/offline.html";
@@ -15,12 +15,17 @@ const CORE_PAGES = [
   "/grammar/verbs",
   "/grammar/either",
   "/grammar/neither",
+  "/grammar/if",
+  "/grammar/would",
+  "/grammar/used-to",
   "/grammar/idioms",
   "/grammar/phrases",
   "/books",
   "/books/flight",
   ...Array.from({ length: 10 }, (_, i) => `/books/${i + 1}`),
   "/videos",
+  "/shadowing",
+  "/grammar/print/all",
 ];
 const CORE_FILES = [OFFLINE_URL, "/manifest.webmanifest", "/icons/192", "/icons/512", "/apple-icon"];
 

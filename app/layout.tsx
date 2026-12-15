@@ -6,6 +6,7 @@ import Nav from "@/components/Nav";
 import PwaRegister from "@/components/PwaRegister";
 import Tr from "@/components/Tr";
 import { PREFS_SCRIPT } from "@/lib/prefs-script";
+import InlineScript from "@/components/InlineScript";
 
 const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
 const sinhala = Noto_Sans_Sinhala({ variable: "--font-sinhala", subsets: ["sinhala"], weight: ["400", "600", "700"] });
@@ -32,6 +33,9 @@ const FOOTER = [
   { href: "/grammar/be", en: "Verb Be", si: "Verb Be" },
   { href: "/grammar/either", en: "Either", si: "Either" },
   { href: "/grammar/neither", en: "Neither", si: "Neither" },
+  { href: "/grammar/if", en: "If", si: "If" },
+  { href: "/grammar/would", en: "Would", si: "Would" },
+  { href: "/grammar/used-to", en: "Used to", si: "Used to" },
   { href: "/books", en: "Books", si: "පොත්" },
   { href: "/videos", en: "Videos", si: "වීඩියෝ" },
   { href: "/shadowing", en: "Shadowing practice", si: "Shadowing පුහුණුව" },
@@ -40,9 +44,9 @@ const FOOTER = [
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-lang="en" data-theme="light" suppressHydrationWarning className={`${poppins.variable} ${sinhala.variable} h-full antialiased`}>
+    <html lang="en" data-lang="en" data-theme="light" data-scroll-behavior="smooth" suppressHydrationWarning className={`${poppins.variable} ${sinhala.variable} h-full antialiased`}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
+        <InlineScript html={PREFS_SCRIPT} />
       </head>
       <body className="min-h-full flex flex-col">
         <Nav />

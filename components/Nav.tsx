@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { PREF_KEYS } from "@/lib/prefs-script";
 import InstallButton from "./InstallButton";
 import Tr from "./Tr";
 import { useLang, useTheme, useT } from "@/lib/prefs";
@@ -19,9 +20,13 @@ const MORE = [
   { href: "/grammar/be", en: "Verb Be", si: "Verb Be", icon: "🙂" },
   { href: "/grammar/either", en: "Either", si: "Either", icon: "↔️" },
   { href: "/grammar/neither", en: "Neither", si: "Neither", icon: "🚫" },
+  { href: "/grammar/if", en: "If", si: "If", icon: "🔀" },
+  { href: "/grammar/would", en: "Would", si: "Would", icon: "🤔" },
+  { href: "/grammar/used-to", en: "Used to", si: "Used to", icon: "🕰️" },
   { href: "/grammar/idioms", en: "Idioms", si: "වාග් ප්‍රයෝග", icon: "💡" },
   { href: "/grammar/phrases", en: "Phrases", si: "වාක්‍ය ඛණ්ඩ", icon: "💬" },
   { href: "/books/flight", en: "Flight", si: "ගුවන් ගමන", icon: "✈️" },
+  { href: "/grammar/print/all", en: "All-in-one PDF", si: "සියල්ල එක PDF එකක", icon: "📚" },
   { href: "/admin", en: "Admin", si: "පරිපාලක", icon: "🔐" },
 ];
 
@@ -56,6 +61,13 @@ function ThemeSwitch() {
 }
 
 export default function Nav() {
+  // In development React's remount clears the language/theme the head script set; put them back (no-op in production)
+  useLayoutEffect(() => {
+    const d = document.documentElement;
+    d.dataset.lang = localStorage.getItem(PREF_KEYS.lang) === "si" ? "si" : "en";
+    d.dataset.theme = localStorage.getItem(PREF_KEYS.theme) === "dark" ? "dark" : "light";
+  }, []);
+
   const path = usePathname();
   const t = useT();
   const [user, setUser] = useState<{ name: string } | null>(null);

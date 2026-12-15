@@ -17,8 +17,9 @@ export default function VerbExplorer({ items, kind }: { items: Verb[]; kind: "ve
   const [letter, setLetter] = useState("");
   const [page, setPage] = useState(0);
   const [sel, setSel] = useState<Verb>(items[0]);
-  const [mode, setMode] = useState<"one" | "all">("one");
-  const [tense, setTense] = useState<TenseId>("ps");
+  const [mode, setMode] = useState<"one" | "all">("all");
+  // "every" = each item through all 18 tenses, one after another
+  const [tense, setTense] = useState<TenseId | "every">("every");
 
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -28,7 +29,7 @@ export default function VerbExplorer({ items, kind }: { items: Verb[]; kind: "ve
         (!s || v.en.toLowerCase().includes(s) || v.si.includes(q.trim()) || (v.ov.m ?? "").toLowerCase().includes(s)),
     );
   }, [items, q, letter]);
-  const per = mode === "all" ? 10 : PAGE;
+  const per = mode === "all" ? (tense === "every" ? 2 : 10) : PAGE;
   const pages = Math.max(1, Math.ceil(filtered.length / per));
   const shown = filtered.slice(page * per, page * per + per);
 
@@ -46,8 +47,9 @@ export default function VerbExplorer({ items, kind }: { items: Verb[]; kind: "ve
         </div>
         {mode === "all" && (
           <div className="flex flex-wrap gap-1">
+            <button className={`chip ${tense === "every" ? "on" : ""}`} onClick={() => { setTense("every"); setPage(0); }}>📖 <Tr en="All 18 tenses for each" si="එක් එක් එකට කාල 18 ම" /></button>
             {TENSES.map((x) => (
-              <button key={x.id} className={`chip ${tense === x.id ? "on" : ""}`} onClick={() => setTense(x.id)}>{x.name}</button>
+              <button key={x.id} className={`chip ${tense === x.id ? "on" : ""}`} onClick={() => { setTense(x.id); setPage(0); }}>{x.name}</button>
             ))}
           </div>
         )}
@@ -98,7 +100,7 @@ export default function VerbExplorer({ items, kind }: { items: Verb[]; kind: "ve
 
       {mode === "all" &&
         shown.map((v, i) => {
-          const rows = buildSentences(v, tense);
+          const list = tense === "every" ? TENSES : TENSES.filter((x) => x.id === tense);
           return (
             <section key={v.en} className="card3d p-5 space-y-3">
               <div className="flex flex-wrap items-center gap-3">
@@ -106,16 +108,31 @@ export default function VerbExplorer({ items, kind }: { items: Verb[]; kind: "ve
                 <h2 className="title-3d text-2xl">{v.en}</h2>
                 <SpeakButton text={v.en} />
                 <span className="si text-lg" style={{ color: "var(--si)" }}>{v.si}</span>
-                <span className="text-xs ml-auto" style={{ color: "var(--muted)" }}>{TENSES.find((x) => x.id === tense)!.name}</span>
+                {list.length === 1 && <span className="text-xs ml-auto" style={{ color: "var(--muted)" }}>{list[0].name}</span>}
               </div>
               {v.ov.m && <p className="text-sm" style={{ color: "var(--muted)" }}><Tr en="Meaning:" si="තේරුම:" /> {v.ov.m}</p>}
-              <FormTable
-                rows={PRONOUNS.map((p) => ({
-                  pronoun: p.en,
-                  pronounSi: p.si,
-                  cells: FORMS.map((f) => rows.find((r) => r.pronoun === p.en && r.form === f)!),
-                }))}
-              />
+              {list.map((T, k) => {
+                const rows = buildSentences(v, T.id);
+                return (
+                  <div key={T.id} className="space-y-2">
+                    {list.length > 1 && (
+                      <div className="flex flex-wrap items-baseline gap-2">
+                        <span className="chip">{k + 1}</span>
+                        <b>{T.name}</b>
+                        <span className="si text-sm" style={{ color: "var(--si)" }}>{T.si}</span>
+                        <code className="text-xs" style={{ color: "var(--muted)" }}>{T.formula}</code>
+                      </div>
+                    )}
+                    <FormTable
+                      rows={PRONOUNS.map((p) => ({
+                        pronoun: p.en,
+                        pronounSi: p.si,
+                        cells: FORMS.map((f) => rows.find((r) => r.pronoun === p.en && r.form === f)!),
+                      }))}
+                    />
+                  </div>
+                );
+              })}
               {i === shown.length - 1 && pages > 1 && (
                 <div className="flex items-center justify-center gap-3 pt-2">
                   <button className="btn3d sm ghost" disabled={page === 0} onClick={() => { setPage((p) => p - 1); window.scrollTo({ top: 0 }); }}>← <Tr en="Prev" si="පෙර" /></button>

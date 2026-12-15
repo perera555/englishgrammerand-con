@@ -3,10 +3,11 @@ import InstallButton from "@/components/InstallButton";
 import Tr from "@/components/Tr";
 import { VERBS, IDIOM_LIST, PHRASE_LIST, TENSES } from "@/lib/verbs";
 import { BE_LIST } from "@/lib/be";
+import { BE_TENSES } from "@/lib/be/engine";
 import { BOOKS } from "@/lib/books";
 
 export default function Home() {
-  const sentences = (VERBS.length + IDIOM_LIST.length + PHRASE_LIST.length) * TENSES.length * 28 + BE_LIST.length * 28;
+  const sentences = (VERBS.length + IDIOM_LIST.length + PHRASE_LIST.length) * TENSES.length * 28 + BE_LIST.length * 28 * BE_TENSES.length;
   const conversations = BOOKS.reduce((a, b) => a + b.conversations.length, 0);
 
   const sections = [
@@ -54,6 +55,13 @@ export default function Home() {
       tint: "var(--ok-soft)",
       title: { en: "Shadowing Practice", si: "Shadowing පුහුණුව" },
       text: { en: "Listen, speak along and get your pronunciation checked, sentence by sentence.", si: "සවන් දී, සමඟම කියා, වාක්‍යයෙන් වාක්‍යය ඔබේ උච්චාරණය පරීක්ෂා කරගන්න." },
+    },
+    {
+      href: "/grammar/print/all",
+      icon: "📥",
+      tint: "var(--gold-soft)",
+      title: { en: "All-in-One PDF", si: "සියල්ල එක PDF එකක" },
+      text: { en: "Grammar, all 18 tenses, Verb Be, Either, Neither, verbs, idioms and phrases — one book to print or save as PDF.", si: "ව්‍යාකරණ, කාල 18, Verb Be, Either, Neither, ක්‍රියා පද, වාග් ප්‍රයෝග සහ වාක්‍ය ඛණ්ඩ — මුද්‍රණයට හෝ PDF ලෙස සුරැකීමට එක පොතක්." },
     },
     {
       href: "/books/flight",
