@@ -185,13 +185,16 @@ function Part({ data }: { data: { items?: Item[]; groups?: Group[] } }) {
 const size = (d: { items?: Item[]; groups?: Group[] }) => (d.items ? d.items.reduce((a, x) => a + x.tables.length, 0) : (d.groups ?? []).reduce((a, g) => a + g.items.length, 0));
 
 export default function AllInOnePrint() {
-  const [on, setOn] = useState<Record<PartId, boolean>>(() => Object.fromEntries(PART_IDS.map((p) => [p, true])) as Record<PartId, boolean>);
+  const [picked, setOn] = useState<Record<PartId, boolean>>(() => Object.fromEntries(PART_IDS.map((p) => [p, true])) as Record<PartId, boolean>);
   const [mode, setMode] = useState<Mode>("word");
   const [limit, setLimit] = useState(50);
   const [printing, setPrinting] = useState(false);
+  // the book is built in the browser only: prerendered, it would be a 60 MB page
+  const [ready, setReady] = useState(false);
 
   // ?parts=be,either&tense=word&limit=100 — opens with just those parts
   useEffect(() => {
+    setReady(true);
     const q = new URLSearchParams(location.search);
     const parts = q.get("parts");
     if (parts) setOn(Object.fromEntries(PART_IDS.map((p) => [p, parts.split(",").includes(p)])) as Record<PartId, boolean>);
@@ -213,8 +216,10 @@ export default function AllInOnePrint() {
     return () => cancelAnimationFrame(id);
   }, [printing]);
 
+  // nothing is rendered into the book until the page is open in the browser
+  const on = ready ? picked : (Object.fromEntries(PART_IDS.map((p) => [p, false])) as Record<PartId, boolean>);
   const info = partsInfo(mode, limit);
-  const chosen = info.filter((p) => on[p.id]);
+  const chosen = info.filter((p) => picked[p.id]);
   const pages = chosen.reduce((a, p) => a + p.pages, 0) + 2;
   const allPages = info.reduce((a, p) => a + p.pages, 0) + 2;
   const cut = <T,>(list: readonly T[]) => (mode === "word" && limit ? list.slice(0, limit) : list.slice());
@@ -296,7 +301,7 @@ export default function AllInOnePrint() {
           <div className="grid sm:grid-cols-2 gap-2">
             {info.map((p) => (
               <label key={p.id} className="flex items-center gap-2 text-sm" style={{ background: "#faf9ff", borderRadius: 8, padding: "6px 10px" }}>
-                <input type="checkbox" checked={on[p.id]} onChange={() => setOn({ ...on, [p.id]: !on[p.id] })} />
+                <input type="checkbox" checked={picked[p.id]} onChange={() => setOn({ ...picked, [p.id]: !picked[p.id] })} />
                 <span>
                   <b>{p.title}</b> <span style={{ color: "#666" }}>· {p.count} · ~{p.pages.toLocaleString()} pages</span>
                 </span>
