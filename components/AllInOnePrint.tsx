@@ -52,12 +52,12 @@ function partsInfo(mode: Mode, limit: number) {
   return [
     { id: "grammar" as const, title: "Grammar patterns", si: "ව්‍යාකරණ රටා", pages: 27, count: `${TOPICS.length} topics` },
     { id: "tenses" as const, title: "All 18 tenses", si: "කාල 18 සියල්ල", pages: 19, count: `${TENSES.length} tables · ${TENSES.length * 28} sentences` },
-    { id: "be" as const, title: "Verb To Be", si: "'වීම' ක්‍රියාව", pages: Math.ceil(beT / 1.77), count: `${s(beN)} words ${word ? `× ${BE_TENSES.length} tenses = ${s(beT)} tables` : "· all 9 tenses covered"} · ${s(beT * 28)} sentences` },
-    { id: "either" as const, title: "Either (all tenses)", si: "Either — සියලු කාල", pages: Math.ceil(EITHER.length * 3 * 0.93), count: `${EITHER.length} verbs × 12 tenses · ${s(EITHER.length * 84)} sentences` },
-    { id: "neither" as const, title: "Neither (all tenses)", si: "Neither — සියලු කාල", pages: Math.ceil(NEITHER.length * 3), count: `${NEITHER.length} verbs × 12 tenses · ${s(NEITHER.length * 84)} sentences` },
+    { id: "be" as const, title: "Verb To Be", si: "'වීම' ක්‍රියාව", pages: Math.ceil(beT / (word ? 1.32 : 1.77)), count: `${s(beN)} words ${word ? `× ${BE_TENSES.length} tenses = ${s(beT)} tables` : "· all 9 tenses covered"} · ${s(beT * 28)} sentences` },
+    { id: "either" as const, title: "Either (all tenses)", si: "Either — සියලු කාල", pages: Math.ceil(EITHER.length * 3 * 1.0), count: `${EITHER.length} verbs × 12 tenses · ${s(EITHER.length * 84)} sentences` },
+    { id: "neither" as const, title: "Neither (all tenses)", si: "Neither — සියලු කාල", pages: Math.ceil(NEITHER.length * 3 * 1.24), count: `${NEITHER.length} verbs × 12 tenses · ${s(NEITHER.length * 84)} sentences` },
     { id: "if" as const, title: "If — conditionals", si: "If — කොන්දේසි වාක්‍ය", pages: Math.ceil(IFV.length), count: `${s(IFV.length)} verbs × 4 conditionals · ${s(IFV.length * 28)} sentences` },
-    { id: "would" as const, title: "Would", si: "Would", pages: Math.ceil(wT / 1.8), count: `${s(wN)} verbs ${word ? "× 4 patterns" : "· 4 patterns covered"} · ${s(wT * 28)} sentences` },
-    { id: "used" as const, title: "Used to", si: "Used to", pages: Math.ceil(wT / 1.6), count: `${s(wN)} verbs ${word ? "× 4 patterns" : "· 4 patterns covered"} · ${s(wT * 28)} sentences` },
+    { id: "would" as const, title: "Would", si: "Would", pages: Math.ceil(wT * 1.0), count: `${s(wN)} verbs ${word ? "× 4 patterns" : "· 4 patterns covered"} · ${s(wT * 28)} sentences` },
+    { id: "used" as const, title: "Used to", si: "Used to", pages: Math.ceil(wT * 1.01), count: `${s(wN)} verbs ${word ? "× 4 patterns" : "· 4 patterns covered"} · ${s(wT * 28)} sentences` },
     ...lists,
   ];
 }
