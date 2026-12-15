@@ -3,7 +3,7 @@
 // - Pages: network first (always fresh when online), saved copy when offline or the network is very slow.
 // - Static files, icons, PDFs: saved copy first (their names change when they change).
 // Bump VERSION to force every installed app to re-download everything.
-const VERSION = "v4";
+const VERSION = "v5";
 const PAGES = "em-pages-" + VERSION;
 const STATIC = "em-static-" + VERSION;
 const OFFLINE_URL = "/offline.html";
